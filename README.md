@@ -65,8 +65,10 @@ uv run streamlit run adapters/streamlit_app.py
 **CLI:**
 
 ```bash
-uv run cli exemplos/cv_pleno.pdf
+uv run cli exemplos/profile_example.pdf
 ```
+
+> `exemplos/profile_example.pdf` é um download real de perfil do LinkedIn ("Salvar como PDF") — o formato que os usuários enviam de verdade, e o único exemplo do projeto.
 
 **Testes e lint** (não gastam API — o agente é testado com o `TestModel` do PydanticAI):
 

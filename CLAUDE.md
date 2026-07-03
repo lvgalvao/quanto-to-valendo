@@ -13,7 +13,7 @@ A spec completa é `.llm/prd.md` (v5) — decisões de arquitetura são fechadas
 ```bash
 uv sync                                          # instalar dependências
 uv run streamlit run adapters/streamlit_app.py   # interface web
-uv run cli exemplos/cv_pleno.pdf                 # análise via terminal
+uv run cli exemplos/profile_example.pdf          # análise via terminal
 uv run pytest                                    # todos os testes
 uv run pytest tests/test_tools.py -k nome_do_teste  # um teste específico
 uv run ruff check .                              # lint
@@ -39,5 +39,6 @@ Fluxo: adapter recebe input → `core.extracao` extrai texto → `core.agente.an
 - **O system prompt vive em `core/prompts.py`** como constante/função importável (na Fase 3 será sobrescrevível via banco). Não hardcodar prompt dentro do agente.
 - **Stateless por construção**: nada de estado global compartilhado entre usuários (variáveis de módulo com dados de CV etc.). No Streamlit, use `st.session_state`.
 - **Jargão estatístico não vai para a tela**: p25/mediana/p75 existem no schema e no JSON, mas os renderers traduzem para linguagem humana ("a maioria ganha entre X e Y"). O delta é sempre mensal e em R$.
+- **O único currículo de exemplo é `exemplos/profile_example.pdf`** — um download real do LinkedIn ("Salvar como PDF" no perfil), o formato que os usuários de verdade enviam. Não gerar CVs sintéticos (fpdf, reportlab etc.); testes e demonstrações usam exclusivamente esse arquivo.
 - **Todo o produto em português brasileiro**: prompts, outputs, mensagens de erro, docstrings, nomes de campos do schema.
 - **Gerência de pacotes é uv** (`pyproject.toml`) — nada de pip/requirements.txt/poetry. `print` só na CLI via `rich`; no resto, `logging`.

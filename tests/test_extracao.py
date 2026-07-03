@@ -25,5 +25,5 @@ def test_pdf_sem_texto_levanta_erro_de_dominio():
 
 
 def test_pdf_de_exemplo_extrai_texto():
-    texto = extrair_texto_de_pdf(Path("exemplos/cv_pleno.pdf"))
+    texto = extrair_texto_de_pdf(Path("exemplos/profile_example.pdf"))
     assert len(texto) > 100

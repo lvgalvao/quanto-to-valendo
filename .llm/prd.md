@@ -50,7 +50,8 @@ A arquitetura é **ports & adapters**: o core não conhece canal nenhum. Cada fa
 10. **Qualidade:** ruff (lint+format), type hints em tudo, pytest. Logging via `logging` padrão; `print` só na CLI via `rich`.
 11. **Idioma:** todo o produto (prompts, outputs, mensagens, docstrings) em **português brasileiro**.
 12. **Isolamento de sessão por conversa (princípio para Fases 2/3):** toda interação em canal de mensageria será chaveada por `(canal, id_conversa)` — o contexto de um contato de WhatsApp/Telegram **nunca** vaza para outro. A Fase 1 é stateless (uma análise por requisição, sem histórico), o que já satisfaz o princípio por construção. Nada nesta build pode assumir estado global compartilhado entre usuários (ex.: variáveis de módulo com dados do CV analisado); o Streamlit deve usar `st.session_state`.
-13. **Admin é um adapter (princípio para Fase 3):** o painel administrativo (histórico de mensagens, liga/desliga do agente, edição do system prompt, seleção de modelo) será apenas mais um adapter lendo o mesmo repositório de conversas — nunca um sistema paralelo. Consequência para esta build: o system prompt vive em `core/prompts.py` como função/constante importável, não hardcoded dentro do agente, para no futuro poder ser sobrescrito por configuração vinda do banco.
+13. **Exemplo de currículo é download real do LinkedIn:** o único exemplo do projeto é `exemplos/profile_example.pdf` — o PDF exportado pelo próprio LinkedIn ("Salvar como PDF" no perfil), que é o formato que os usuários reais vão enviar. **Não gerar CVs sintéticos** (fpdf, reportlab etc.): testes e demonstrações usam exclusivamente esse arquivo.
+14. **Admin é um adapter (princípio para Fase 3):** o painel administrativo (histórico de mensagens, liga/desliga do agente, edição do system prompt, seleção de modelo) será apenas mais um adapter lendo o mesmo repositório de conversas — nunca um sistema paralelo. Consequência para esta build: o system prompt vive em `core/prompts.py` como função/constante importável, não hardcoded dentro do agente, para no futuro poder ser sobrescrito por configuração vinda do banco.
 
 ## 4. Estrutura de Pastas (fechada)
 
@@ -88,8 +89,7 @@ quanto-to-valendo/
 │   ├── test_agente.py           # TestModel do PydanticAI (sem chamar API)
 │   └── test_desacoplamento.py   # garante que core/ não importa adapters/renderers
 └── exemplos/
-    ├── cv_junior.pdf
-    └── cv_pleno.pdf
+    └── profile_example.pdf      # download real de perfil do LinkedIn — único exemplo do projeto
 ```
 
 **Regra de dependência (validar com teste):** `core/` → não importa nada do projeto além de si mesmo. `renderers/` → importa só `core.schema`. `adapters/` → importa `core` e `renderers`. Na Fase 2, o Telegram nasce como `adapters/telegram.py` + reaproveita `texto_renderer` — zero mudança no core.
@@ -158,7 +158,7 @@ def analisar_curriculo(texto: str) -> AnaliseCompleta: ...
 - [ ] PDF sem texto → mensagem amigável, nunca traceback
 
 **R3. CLI**
-- [ ] `uv run cli exemplos/cv_pleno.pdf` imprime a análise com `rich`
+- [ ] `uv run cli exemplos/profile_example.pdf` imprime a análise com `rich`
 - [ ] Mesmo input → mesma `AnaliseCompleta` que o Streamlit
 
 **R4. Qualidade**

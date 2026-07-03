@@ -1,6 +1,6 @@
 """CLI de desenvolvimento — prova do desacoplamento e teste rápido.
 
-Uso: uv run cli exemplos/cv_pleno.pdf
+Uso: uv run cli exemplos/profile_example.pdf
      uv run cli curriculo.txt
 """
 
