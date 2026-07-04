@@ -36,3 +36,4 @@ def test_tool_registrada_e_chamada_pelo_test_model():
     assert modelo.last_model_request_parameters is not None
     nomes = [t.name for t in modelo.last_model_request_parameters.function_tools]
     assert "consultar_faixa_salarial" in nomes
+    assert "consultar_faixa_salarial_internacional" in nomes

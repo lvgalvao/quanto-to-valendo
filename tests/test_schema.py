@@ -7,6 +7,7 @@ from core.schema import (
     PROXIMO_NIVEL,
     AnaliseCompleta,
     Confianca,
+    FaixaInternacional,
     FaixaSalarial,
     Senioridade,
 )
@@ -25,6 +26,21 @@ def faixa(senioridade: Senioridade = Senioridade.PLENO) -> FaixaSalarial:
     )
 
 
+def faixa_internacional() -> FaixaInternacional:
+    return FaixaInternacional(
+        cargo="Engenheiro de Dados",
+        senioridade=Senioridade.PLENO,
+        regiao="vagas globais em USD",
+        p25_anual_usd=87400,
+        mediana_anual_usd=120000,
+        p75_anual_usd=155125,
+        mediana_mensal_brl=51700,
+        n_respondentes=2253,
+        fonte="aijobs.net Global AI/ML Salary Index 2025",
+        confianca=Confianca.ALTA,
+    )
+
+
 def analise_valida(**sobrescritas) -> AnaliseCompleta:
     campos = dict(
         faixa_salarial=faixa(),
@@ -36,6 +52,7 @@ def analise_valida(**sobrescritas) -> AnaliseCompleta:
         delta_mensal=6495.0,
         gap_para_proximo_nivel=["Arquitetura de dados", "Liderança técnica"],
         roadmap_90_dias=["Desenhar um data lake de ponta a ponta"],
+        faixa_internacional=faixa_internacional(),
         resumo_melhorado="Engenheiro de dados com 3 anos de experiência...",
     )
     campos.update(sobrescritas)
@@ -59,6 +76,11 @@ def test_perfil_staff_sem_proximo_nivel():
         delta_mensal=None,
     )
     assert analise.delta_mensal is None
+
+
+def test_faixa_internacional_pode_ser_none():
+    analise = analise_valida(faixa_internacional=None)
+    assert analise.faixa_internacional is None
 
 
 def test_progressao_de_senioridade():

@@ -3,11 +3,16 @@
 import streamlit as st
 
 from core.schema import AnaliseCompleta
-from renderers.base import formatar_reais
+from renderers.base import formatar_dolares, formatar_multiplo, formatar_reais
 
 AVISO_ESTIMATIVA = (
     "Estimativa derivada de faixas autodeclaradas da pesquisa; "
     "há alta dispersão salarial em todos os níveis."
+)
+
+AVISO_INTERNACIONAL = (
+    "Comparação ilustrativa: vagas internacionais em dólar (remoto ou mudança de país) "
+    "envolvem custo de vida, impostos, câmbio e regime de contratação diferentes."
 )
 
 
@@ -59,6 +64,31 @@ def render(analise: AnaliseCompleta) -> None:
     st.subheader("Roadmap de 90 dias")
     for passo in analise.roadmap_90_dias:
         st.markdown(f"- {passo}")
+
+    st.divider()
+
+    # Bônus — E lá fora?
+    st.header("🌍 E lá fora?")
+    internacional = analise.faixa_internacional
+    if internacional is not None:
+        multiplo = formatar_multiplo(internacional.mediana_mensal_brl, faixa.mediana)
+        st.metric(
+            f"No mercado internacional ({internacional.regiao}), o valor típico é",
+            f"{formatar_dolares(internacional.mediana_anual_usd)}/ano",
+            delta=f"≈ {formatar_reais(internacional.mediana_mensal_brl)}/mês"
+            + (f" — {multiplo} o valor típico local" if multiplo else ""),
+        )
+        st.markdown(
+            "A maioria dos profissionais como você ganha entre "
+            f"**{formatar_dolares(internacional.p25_anual_usd)}** e "
+            f"**{formatar_dolares(internacional.p75_anual_usd)}** por ano."
+        )
+        st.caption(
+            f"Fonte: {internacional.fonte} · confiança {internacional.confianca.value} · "
+            f"{AVISO_INTERNACIONAL}"
+        )
+    else:
+        st.info("Não foi possível consultar a faixa internacional nesta análise.")
 
     st.divider()
 

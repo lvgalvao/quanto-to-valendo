@@ -34,8 +34,9 @@ Fluxo: adapter recebe input → `core.extracao` extrai texto → `core.agente.an
 
 ## Regras que não são óbvias pelo código
 
-- **Números salariais vêm exclusivamente da tool** `consultar_faixa_salarial(cargo, senioridade)`, que lê `dados/salarios.json`. O system prompt proíbe o modelo de estimar valores. A tool é chamada ao menos 2× por análise (nível atual + próximo nível, para o delta). Sem match exato → recorte mais próximo com `match_exato=False`.
+- **Números salariais vêm exclusivamente das tools** `consultar_faixa_salarial(cargo, senioridade)` (lê `dados/salarios.json`) e `consultar_faixa_salarial_internacional(cargo, senioridade)` (lê `dados/salarios_internacional.json`, valores em US$/ano). O system prompt proíbe o modelo de estimar valores ou converter moeda. A tool nacional é chamada ao menos 2× por análise (nível atual + próximo nível, para o delta); a internacional, 1× (nível atual — seção bônus "E lá fora?"). Sem match exato → recorte mais próximo com `match_exato=False`.
 - **`dados/salarios.json` é gerado na build, não em runtime**, a partir de `dados/state_of_data.md` (percentis derivados por interpolação linear das faixas da pesquisa — ver seção 10 do markdown). Nova edição da pesquisa = substituir o `.md` e regerar o JSON. Nenhum RAG.
+- **`dados/salarios_internacional.json` segue o mesmo princípio**: gerado na build a partir do dataset público do aijobs.net (derivação documentada em `dados/salarios_internacional.md`). A conversão US$/ano → R$/mês é feita pela tool com a cotação congelada no próprio JSON (`cotacao_usd_brl` + `data_cotacao`) — nunca pelo modelo.
 - **O system prompt vive em `core/prompts.py`** como constante/função importável (na Fase 3 será sobrescrevível via banco). Não hardcodar prompt dentro do agente.
 - **Stateless por construção**: nada de estado global compartilhado entre usuários (variáveis de módulo com dados de CV etc.). No Streamlit, use `st.session_state`.
 - **Jargão estatístico não vai para a tela**: p25/mediana/p75 existem no schema e no JSON, mas os renderers traduzem para linguagem humana ("a maioria ganha entre X e Y"). O delta é sempre mensal e em R$.

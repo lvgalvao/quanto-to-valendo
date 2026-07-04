@@ -4,11 +4,16 @@ Usado pela CLI hoje; o Telegram reaproveita na Fase 2.
 """
 
 from core.schema import AnaliseCompleta
-from renderers.base import formatar_reais
+from renderers.base import formatar_dolares, formatar_multiplo, formatar_reais
 
 AVISO_ESTIMATIVA = (
     "_Estimativa derivada de faixas autodeclaradas da pesquisa; "
     "há alta dispersão salarial em todos os níveis._"
+)
+
+AVISO_INTERNACIONAL = (
+    "_Comparação ilustrativa: vagas internacionais em dólar (remoto ou mudança de país) "
+    "envolvem custo de vida, impostos, câmbio e regime de contratação diferentes._"
 )
 
 
@@ -50,6 +55,27 @@ def render(analise: AnaliseCompleta) -> str:
     partes.extend(f"{i}. {item}" for i, item in enumerate(analise.gap_para_proximo_nivel, 1))
     partes.append("\n**Roadmap de 90 dias:**")
     partes.extend(f"- {passo}" for passo in analise.roadmap_90_dias)
+
+    partes.append("\n# 🌍 E lá fora?")
+    internacional = analise.faixa_internacional
+    if internacional is not None:
+        partes.append(
+            f"## {formatar_dolares(internacional.mediana_anual_usd)}/ano "
+            f"(≈ {formatar_reais(internacional.mediana_mensal_brl)}/mês)"
+        )
+        linha = (
+            f"No mercado internacional ({internacional.regiao}), profissionais como você "
+            f"ganham tipicamente entre {formatar_dolares(internacional.p25_anual_usd)} e "
+            f"{formatar_dolares(internacional.p75_anual_usd)} por ano."
+        )
+        multiplo = formatar_multiplo(internacional.mediana_mensal_brl, faixa.mediana)
+        if multiplo:
+            linha += f" Convertido, o valor típico equivale a {multiplo} o valor típico local."
+        partes.append(linha)
+        partes.append(f"Fonte: {internacional.fonte} · confiança {internacional.confianca.value}")
+        partes.append(AVISO_INTERNACIONAL)
+    else:
+        partes.append("_Não foi possível consultar a faixa internacional nesta análise._")
 
     partes.append("\n# ✨ One more thing")
     partes.append("Seu resumo reescrito, pronto para colar no LinkedIn:")

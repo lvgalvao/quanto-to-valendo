@@ -7,11 +7,12 @@ from functools import lru_cache
 from pathlib import Path
 
 from core.erros import PerfilSemMatchError
-from core.schema import Confianca, FaixaSalarial, Senioridade
+from core.schema import Confianca, FaixaInternacional, FaixaSalarial, Senioridade
 
 logger = logging.getLogger(__name__)
 
 CAMINHO_DADOS = Path(__file__).parent.parent / "dados" / "salarios.json"
+CAMINHO_DADOS_INTERNACIONAL = Path(__file__).parent.parent / "dados" / "salarios_internacional.json"
 
 CARGO_STAFF_GERAL = "Geral (todas as funções)"
 
@@ -127,4 +128,70 @@ def consultar_faixa_salarial(cargo: str, senioridade: Senioridade) -> dict:
         "aviso": None
         if match_exato
         else "Recorte aproximado — o dataset não tem esse cargo × senioridade exato.",
+    }
+
+
+@lru_cache
+def _carregar_dataset_internacional(
+    caminho: Path = CAMINHO_DADOS_INTERNACIONAL,
+) -> dict:
+    with open(caminho, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def consultar_faixa_salarial_internacional(cargo: str, senioridade: Senioridade) -> dict:
+    """Consulta a faixa salarial internacional (US$/ano) de um recorte cargo × senioridade.
+
+    Retorna a faixa de vagas internacionais em dólar para o mesmo recorte,
+    com a mediana já convertida para R$/mês pela cotação congelada no dataset.
+    Sem match exato → recorte mais próximo com match_exato=False.
+    """
+    dados = _carregar_dataset_internacional()
+    faixas: list[dict] = dados["faixas"]
+    cotacao: float = dados["cotacao_usd_brl"]
+    cargo_canonico = _resolver_cargo(cargo, faixas)
+
+    def buscar(cargo_alvo: str, nivel: Senioridade) -> dict | None:
+        for registro in faixas:
+            if registro["cargo"] == cargo_alvo and registro["senioridade"] == nivel.value:
+                return registro
+        return None
+
+    registro = None
+    match_exato = False
+
+    if cargo_canonico:
+        registro = buscar(cargo_canonico, senioridade)
+        match_exato = registro is not None and _normalizar(cargo) == _normalizar(cargo_canonico)
+
+    if registro is None and cargo_canonico is None:
+        # Mesmo recorte conservador do dataset nacional.
+        registro = buscar("Analista de Dados", senioridade)
+
+    if registro is None:
+        raise PerfilSemMatchError(
+            f"Nenhum recorte internacional para cargo={cargo!r}, senioridade={senioridade.value!r}."
+        )
+
+    faixa = FaixaInternacional(
+        **registro,
+        mediana_mensal_brl=round(registro["mediana_anual_usd"] * cotacao / 12),
+        confianca=_confianca_por_n(registro["n_respondentes"]),
+    )
+    logger.info(
+        "Consulta internacional: %s/%s → %s/%s (match_exato=%s)",
+        cargo,
+        senioridade.value,
+        registro["cargo"],
+        registro["senioridade"],
+        match_exato,
+    )
+    return {
+        "faixa": faixa.model_dump(),
+        "match_exato": match_exato,
+        "cotacao_usd_brl": cotacao,
+        "data_cotacao": dados["data_cotacao"],
+        "aviso": None
+        if match_exato
+        else "Recorte internacional aproximado — sem esse cargo × senioridade exato.",
     }

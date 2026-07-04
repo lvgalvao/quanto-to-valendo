@@ -10,7 +10,7 @@ from pydantic_ai.providers.anthropic import AnthropicProvider
 from core.config import obter_configuracao
 from core.prompts import system_prompt
 from core.schema import AnaliseCompleta
-from core.tools import consultar_faixa_salarial
+from core.tools import consultar_faixa_salarial, consultar_faixa_salarial_internacional
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +29,7 @@ def obter_agente() -> Agent[None, AnaliseCompleta]:
         retries=2,
     )
     agente.tool_plain(consultar_faixa_salarial)
+    agente.tool_plain(consultar_faixa_salarial_internacional)
     return agente
 
 

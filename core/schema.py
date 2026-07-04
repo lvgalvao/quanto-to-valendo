@@ -39,8 +39,29 @@ class FaixaSalarial(BaseModel):
     confianca: Confianca = Field(description="Derivada de n_respondentes")
 
 
+class FaixaInternacional(BaseModel):
+    """Faixa salarial internacional de um recorte cargo × senioridade, em US$/ano.
+
+    A mediana convertida para R$/mês vem calculada pela tool (cotação congelada
+    na build do dataset) — nunca pelo modelo.
+    """
+
+    cargo: str
+    senioridade: Senioridade
+    regiao: str = Field(description='Ex.: "vagas globais em USD"')
+    p25_anual_usd: float
+    mediana_anual_usd: float
+    p75_anual_usd: float
+    mediana_mensal_brl: float = Field(
+        description="Equivalente da mediana em R$/mês, convertido pela tool"
+    )
+    n_respondentes: int
+    fonte: str
+    confianca: Confianca = Field(description="Derivada de n_respondentes")
+
+
 class AnaliseCompleta(BaseModel):
-    """Resultado da análise em três atos + one more thing."""
+    """Resultado da análise em três atos + bônus internacional + one more thing."""
 
     # Ato 1 — O Veredito
     faixa_salarial: FaixaSalarial
@@ -62,6 +83,14 @@ class AnaliseCompleta(BaseModel):
         max_length=3, description="Lacunas concretas relativas ao próximo nível"
     )
     roadmap_90_dias: list[str] = Field(description="Ataca diretamente os itens do gap")
+
+    # Bônus — E lá fora?
+    faixa_internacional: FaixaInternacional | None = Field(
+        description=(
+            "Faixa internacional do recorte, copiada da tool "
+            "consultar_faixa_salarial_internacional; None apenas se a consulta falhar"
+        )
+    )
 
     # One more thing
     resumo_melhorado: str = Field(description="Pronto para colar no LinkedIn")

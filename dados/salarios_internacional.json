@@ -1,0 +1,126 @@
+{
+  "cotacao_usd_brl": 5.17,
+  "data_cotacao": "2026-07-03",
+  "faixas": [
+    {
+      "cargo": "Analista de Dados",
+      "senioridade": "junior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 60782,
+      "mediana_anual_usd": 82389,
+      "p75_anual_usd": 107848,
+      "n_respondentes": 2494,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Cientista de Dados",
+      "senioridade": "junior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 64078,
+      "mediana_anual_usd": 97500,
+      "p75_anual_usd": 132000,
+      "n_respondentes": 269,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Engenheiro de Dados",
+      "senioridade": "junior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 52473,
+      "mediana_anual_usd": 79128,
+      "p75_anual_usd": 107156,
+      "n_respondentes": 270,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Analista de Dados",
+      "senioridade": "pleno",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 69264,
+      "mediana_anual_usd": 88200,
+      "p75_anual_usd": 110000,
+      "n_respondentes": 1135,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Cientista de Dados",
+      "senioridade": "pleno",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 90000,
+      "mediana_anual_usd": 124750,
+      "p75_anual_usd": 164000,
+      "n_respondentes": 2255,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Engenheiro de Dados",
+      "senioridade": "pleno",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 87400,
+      "mediana_anual_usd": 120000,
+      "p75_anual_usd": 155125,
+      "n_respondentes": 2253,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Analista de Dados",
+      "senioridade": "senior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 91000,
+      "mediana_anual_usd": 115900,
+      "p75_anual_usd": 149400,
+      "n_respondentes": 2689,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Cientista de Dados",
+      "senioridade": "senior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 121620,
+      "mediana_anual_usd": 160000,
+      "p75_anual_usd": 203000,
+      "n_respondentes": 4720,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Engenheiro de Dados",
+      "senioridade": "senior",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 119200,
+      "mediana_anual_usd": 154600,
+      "p75_anual_usd": 191500,
+      "n_respondentes": 4175,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Analista de Dados",
+      "senioridade": "staff",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 87280,
+      "mediana_anual_usd": 116840,
+      "p75_anual_usd": 143025,
+      "n_respondentes": 58,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Cientista de Dados",
+      "senioridade": "staff",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 127305,
+      "mediana_anual_usd": 178214,
+      "p75_anual_usd": 220000,
+      "n_respondentes": 80,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    },
+    {
+      "cargo": "Engenheiro de Dados",
+      "senioridade": "staff",
+      "regiao": "vagas globais em USD",
+      "p25_anual_usd": 150000,
+      "mediana_anual_usd": 189265,
+      "p75_anual_usd": 241425,
+      "n_respondentes": 214,
+      "fonte": "aijobs.net Global AI/ML Salary Index 2025"
+    }
+  ]
+}
