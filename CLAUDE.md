@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Quanto Tô Valendo** — agente de análise salarial para profissionais de dados. O usuário envia um currículo (PDF ou texto), o agente cruza o perfil com dados da pesquisa State of Data Brazil e responde em três atos: **o Veredito** (faixa salarial), **o Delta** (quanto o próximo nível paga a mais, em R$/mês) e **o Caminho** (gap de até 3 itens + roadmap de 90 dias), com um resumo de LinkedIn como fechamento.
 
-A spec completa é `.llm/prd.md` (v5) — decisões de arquitetura são fechadas; não proponha alternativas de stack. O escopo atual é exclusivamente a **Fase 1** (Streamlit + CLI, stateless). Telegram (Fase 2) e WhatsApp/admin (Fase 3) existem só como restrição de arquitetura.
+A spec completa é `.llm/prd.md` (v5) — decisões de arquitetura são fechadas; não proponha alternativas de stack. O escopo atual cobre a **Fase 1** (Streamlit + CLI, stateless) e o **adapter de Telegram** da Fase 2 (`adapters/telegram.py`, ainda sem a persistência SQLite — análise stateless, uma por mensagem). WhatsApp/admin (Fase 3) existe só como restrição de arquitetura.
 
 ## Comandos
 
@@ -14,13 +14,14 @@ A spec completa é `.llm/prd.md` (v5) — decisões de arquitetura são fechadas
 uv sync                                          # instalar dependências
 uv run streamlit run adapters/streamlit_app.py   # interface web
 uv run cli exemplos/profile_example.pdf          # análise via terminal
+uv run telegram-bot                              # bot do Telegram (polling)
 uv run pytest                                    # todos os testes
 uv run pytest tests/test_tools.py -k nome_do_teste  # um teste específico
 uv run ruff check .                              # lint
 uv run ruff format .                             # format
 ```
 
-Requer `.env` com `ANTHROPIC_API_KEY` (ver `.env.example`). `MODELO_AGENTE` sobrescreve o modelo default (`claude-haiku-4-5`). Os testes não gastam API — `test_agente.py` usa o `TestModel` do PydanticAI.
+Requer `.env` com `ANTHROPIC_API_KEY` (ver `.env.example`). `MODELO_AGENTE` sobrescreve o modelo default (`claude-haiku-4-5`); `TELEGRAM_BOT_TOKEN` (via @BotFather) é obrigatório só para o bot do Telegram. Os testes não gastam API — `test_agente.py` usa o `TestModel` do PydanticAI.
 
 ## Arquitetura: ports & adapters
 
@@ -42,3 +43,4 @@ Fluxo: adapter recebe input → `core.extracao` extrai texto → `core.agente.an
 - **O único currículo de exemplo é `exemplos/profile_example.pdf`** — um download real do LinkedIn ("Salvar como PDF" no perfil), o formato que os usuários de verdade enviam. Não gerar CVs sintéticos (fpdf, reportlab etc.); testes e demonstrações usam exclusivamente esse arquivo.
 - **Todo o produto em português brasileiro**: prompts, outputs, mensagens de erro, docstrings, nomes de campos do schema.
 - **Gerência de pacotes é uv** (`pyproject.toml`) — nada de pip/requirements.txt/poetry. `print` só na CLI via `rich`; no resto, `logging`.
+- **Não rodar `python adapters/telegram.py` diretamente** — o módulo sombrearia o pacote `telegram` da biblioteca (o diretório do script entra no `sys.path`). Sempre via console script: `uv run telegram-bot`. Configuração específica de canal (ex.: `TELEGRAM_BOT_TOKEN`) vive no adapter, nunca em `core/config.py`.

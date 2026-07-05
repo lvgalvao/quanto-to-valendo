@@ -11,10 +11,12 @@ dependencies = [
     "streamlit>=1.38",
     "pypdf>=5.0",
     "rich>=13.0",
+    "python-telegram-bot>=21",
 ]
 
 [project.scripts]
 cli = "adapters.cli:main"
+telegram-bot = "adapters.telegram:main"
 
 [dependency-groups]
 dev = [
